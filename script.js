@@ -242,28 +242,88 @@
     (CLINIC ? deptById(DOCS[0] && DOCS[0].department).name + " clinic · " + (H.city || "") : "Multispeciality Hospital · " + (H.city || ""));
 
   $("#highlights").innerHTML = (H.highlights || []).map(function (h) {
-    return '<li class="hl">' + icon(h.icon) + "<b>" + esc(h.title) + "</b><span>" + esc(h.text) + "</span></li>";
+    return '<li class="hl reveal"><span class="hl__ico">' + icon(h.icon) + "</span><b>" + esc(h.title) + "</b><span>" + esc(h.text) + "</span></li>";
   }).join("");
 
+  /* ---------- Hero ---------- */
+  $("[data-hero-title]").textContent = H.heroTitle || H.name;
+  $("[data-hero-highlight]").textContent = H.heroHighlight || "";
+  var heroImg = $("#heroImg");
+  heroImg.src = H.heroImage || (DOCS[0] && DOCS[0].photo) || "";
+  if (!heroImg.getAttribute("src")) heroImg.remove();
+  function renderHeroFloats(list) {
+    // the doctor with the soonest free slot, shown in a floating card
+    var best = null, heroDoc = H.heroDoctor || "arjun";
+    DOCS.forEach(function (doc) {
+      if (DOCS.length > 1 && doc.id === heroDoc) return; // don't repeat the doctor in the big photo
+      var today = nowTZ().date;
+      for (var i = 0; i < (+H.bookingDays || 7); i++) {
+        var key = addDays(today, i), s = slotsFor(doc, key, list).find(function (x) { return !x.taken; });
+        if (s) { var t = i * 1440 + s.m; if (!best || t < best.t) best = { doc: doc, t: t, key: key, m: s.m }; return; }
+      }
+    });
+    $("#floatDoc").innerHTML = best ? (best.doc.photo ? '<img src="' + esc(best.doc.photo) + '" alt="" width="42" height="42">' : "") +
+      '<div><b>' + esc(best.doc.name) + '</b><span class="live">● Next free: ' + esc(dayWord(best.key)) + ", " + fmtTime(best.m) + "</span></div>" : "";
+    $("#floatDoc").hidden = !best;
+    $("#floatInfo").innerHTML = CLINIC
+      ? '<span class="float__ico" style="background:#e8f8f6;color:#0d9488">' + icon("rupee") + "</span><div><b>" + money(DOCS[0].fee) + "</b><span>Consultation</span></div>"
+      : '<span class="float__ico">' + icon("emergency") + "</span><div><b>24 × 7</b><span>Emergency care</span></div>";
+  }
+
+  /* ---------- Numbers band (counts up when it scrolls into view) ---------- */
+  var stats = H.stats || [];
+  if (!stats.length) $(".stats-wrap").remove();
+  else {
+    $("#statsBand").style.setProperty("--n", stats.length);
+    $("#statsBand").innerHTML = stats.map(function (s) {
+      return '<div class="stat-item"><b data-count="' + (+s.value || 0) + '" data-suffix="' + esc(s.suffix || "") + '">0' + esc(s.suffix || "") + "</b><span>" + esc(s.label) + "</span></div>";
+    }).join("");
+  }
+  function countUp(el) {
+    var end = +el.getAttribute("data-count"), suf = el.getAttribute("data-suffix") || "", t0 = null;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function step(t) {
+      if (!t0) t0 = t;
+      var p = reduce ? 1 : Math.min((t - t0) / 1400, 1), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      el.textContent = v.toLocaleString("en-IN") + suf;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- About ---------- */
+  var aboutImg = $("#aboutImg");
+  if (H.aboutImage) aboutImg.src = H.aboutImage; else $(".about__media").remove();
+  var yrs = stats.find(function (s) { return /year/i.test(s.label); });
+  if (yrs) $("[data-years]").textContent = yrs.value + "+"; else if ($(".about__badge")) $(".about__badge").remove();
+  $("#aboutPoints").innerHTML = (H.aboutPoints || []).map(function (p) { return "<li>" + icon("check") + "<span>" + esc(p) + "</span></li>"; }).join("");
+
+  function docPhoto(doc) {
+    return doc.photo
+      ? '<img src="' + esc(doc.photo) + '" alt="Photo of ' + esc(doc.name) + '" loading="lazy" width="480" height="430" onerror="this.remove()">'
+      : "";
+  }
   function docCard(doc, list) {
     var next = nextAvailable(doc, list);
-    return '<article class="card doc">' +
-      '<div class="doc__top">' + avatar(doc) + "<div><h3>" + esc(doc.name) + '</h3><p class="doc__qual">' + esc(doc.qualification) + "</p>" +
-      (CLINIC ? "" : '<span class="doc__dept">' + esc(deptById(doc.department).name) + "</span>") + "</div></div>" +
+    return '<article class="doc">' +
+      '<div class="doc__photo"><span class="doc__initials" aria-hidden="true">' + esc(initials(doc.name)) + "</span>" + docPhoto(doc) +
+      (doc.experience ? '<span class="doc__exp">' + esc(doc.experience) + " yrs exp</span>" : "") +
+      '<span class="doc__avail' + (next ? "" : " doc__avail--none") + '">' + (next ? esc(next) : "No free slots this week") + "</span></div>" +
+      '<div class="doc__body">' + (CLINIC ? "" : '<span class="doc__dept">' + esc(deptById(doc.department).name) + "</span>") +
+      "<h3>" + esc(doc.name) + '</h3><p class="doc__qual">' + esc(doc.qualification) + "</p>" +
       '<ul class="doc__meta">' +
-      (doc.experience ? "<li>" + icon("user") + "<span>" + esc(doc.experience) + " years experience</span></li>" : "") +
       "<li>" + icon("clock") + "<span>" + opdSummary(doc).map(esc).join("<br>") + "</span></li>" +
-      "<li>" + icon("rupee") + "<span>Consultation fee " + money(doc.fee) + "</span></li>" +
+      "<li>" + icon("rupee") + '<span>Consultation <span class="fee">' + money(doc.fee) + "</span></span></li>" +
       (doc.languages ? "<li>" + icon("lang") + "<span>" + esc(doc.languages) + "</span></li>" : "") +
       "</ul>" +
-      (next ? '<p class="next">Next available: ' + esc(next) + "</p>" : '<p class="next next--none">No free slots this week</p>') +
-      '<button type="button" class="btn btn--primary btn--block" data-book-doc="' + esc(doc.id) + '">' + icon("calendar") + " Book with " + esc(doc.name.replace(/^Dr\.?\s*/i, "Dr. ").split(" ").slice(0, 2).join(" ")) + "</button>" +
-      "</article>";
+      '<button type="button" class="btn btn--primary btn--block" data-book-doc="' + esc(doc.id) + '">' + icon("calendar") + " Book appointment</button>" +
+      "</div></article>";
   }
 
   var homeFilter = "all";
   function renderHome() {
     var list = allAppts();
+    renderHeroFloats(list);
     if (CLINIC) {
       var doc = DOCS[0];
       $("#departments").hidden = true;
@@ -273,8 +333,8 @@
       $("[data-nav-doctors]").textContent = "Doctor & timings";
       $("[data-about-title]").textContent = "About the clinic";
       var today = dow(nowTZ().date), next = nextAvailable(doc, list);
-      $("#profileCard").innerHTML = '<div class="profile">' +
-        '<div class="card"><div class="profile__head">' + avatar(doc, "avatar--lg") + "<div><h2>" + esc(doc.name) + '</h2><p class="doc__qual">' + esc(doc.qualification) + "</p></div></div>" +
+      $("#profileCard").innerHTML = '<div class="profile reveal">' +
+        '<div class="card profile__card"><div class="profile__head">' + avatar(doc, "avatar--lg") + "<div><h2>" + esc(doc.name) + '</h2><p class="doc__qual">' + esc(doc.qualification) + "</p></div></div>" +
         (doc.about ? '<p style="margin-top:14px">' + esc(doc.about) + "</p>" : "") +
         '<ul class="doc__meta" style="margin:14px 0">' +
         (doc.experience ? "<li>" + icon("user") + "<span>" + esc(doc.experience) + " years experience</span></li>" : "") +
@@ -289,19 +349,40 @@
           return '<tr class="' + (d === today ? "is-today" : "") + '"><th scope="row">' + d + (d === today ? " <small>(today)</small>" : "") + "</th>" +
             (r && r.length ? "<td>" + r.map(fmtRange).join("<br>") + "</td>" : '<td class="off">Closed</td>') + "</tr>";
         }).join("") + "</tbody></table></div></div>";
+      observeReveals();
       return;
     }
     $("#deptGrid").innerHTML = DEPTS.map(function (d) {
       var n = DOCS.filter(function (doc) { return doc.department === d.id; }).length;
-      return '<button type="button" class="card dept" data-book-dept="' + esc(d.id) + '"><span class="dept__ico">' + icon(d.icon) + "</span><span><h3>" + esc(d.name) +
-        "</h3><p>" + esc(d.text || "") + "</p><small>" + n + (n === 1 ? " doctor" : " doctors") + " · Book now →</small></span></button>";
+      return '<button type="button" class="card dept reveal" data-book-dept="' + esc(d.id) + '"><span class="dept__ico">' + icon(d.icon) + "</span><h3>" + esc(d.name) +
+        "</h3><p>" + esc(d.text || "") + "</p><small>" + n + (n === 1 ? " doctor" : " doctors") + " · Book now " + icon("next") + "</small></button>";
     }).join("");
     $("#docFilter").innerHTML = [{ id: "all", name: "All" }].concat(DEPTS).map(function (d) {
       return '<button type="button" class="chip" data-filter="' + esc(d.id) + '" aria-pressed="' + (homeFilter === d.id) + '">' + esc(d.name) + "</button>";
     }).join("");
     $("#docGrid").innerHTML = DOCS.filter(function (doc) { return homeFilter === "all" || doc.department === homeFilter; })
       .map(function (doc) { return docCard(doc, list); }).join("");
+    observeReveals();
   }
+
+  /* ---------- Scroll reveal + header shadow ---------- */
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("is-in");
+      $$("[data-count]", en.target).forEach(countUp);
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }) : null;
+  function observeReveals() {
+    $$(".reveal:not(.is-in)").forEach(function (el, i) {
+      if (!io) { el.classList.add("is-in"); $$("[data-count]", el).forEach(countUp); return; }
+      if (el.parentElement && /grid|highlights|how/.test(el.parentElement.className)) el.style.transitionDelay = (Array.prototype.indexOf.call(el.parentElement.children, el) % 4) * 0.08 + "s";
+      io.observe(el);
+    });
+  }
+  var nav = $("#nav");
+  window.addEventListener("scroll", function () { nav.classList.toggle("is-scrolled", window.scrollY > 10); }, { passive: true });
   $("#docFilter").addEventListener("click", function (e) {
     var b = e.target.closest("[data-filter]");
     if (b) { homeFilter = b.getAttribute("data-filter"); renderHome(); }
@@ -378,7 +459,8 @@
     if (pre.doc) { B.doc = pre.doc; B.dept = (docById(pre.doc) || {}).department; B.step = STEPS.indexOf("slot"); }
     else if (pre.dept) { B.dept = pre.dept; B.step = STEPS.indexOf("doc"); }
   }
-  function goStep(i) { B.step = i; renderBook(); focusTitle(); window.scrollTo(0, 0); }
+  function animBody(el) { el.classList.remove("is-anim"); void el.offsetWidth; el.classList.add("is-anim"); }
+  function goStep(i) { B.step = i; renderBook(); animBody($("#bookBody")); focusTitle(); window.scrollTo(0, 0); }
 
   function renderBook() {
     var key = B.done ? "done" : STEPS[B.step];
@@ -476,7 +558,7 @@
     else if (key === "done") {
       var a = B.done, d2 = docById(a.doctorId);
       body.innerHTML = '<div class="success"><div class="success__ico">' + icon("check") + "</div>" +
-        "<p>Your token number</p><div class=\"token\">" + a.token + "</div>" +
+        '<div class="token-card"><span>Token number</span><div class="token">' + a.token + "</div></div>" +
         "<p><b>" + esc(d2.name) + "</b><br>" + esc(dateLabel(a.date, { weekday: "long", day: "numeric", month: "long" })) + " at " + fmtTime(a.time) + "</p>" +
         '<p class="hint">Saved in <a href="#/my">My appointments</a>. The reception will confirm it shortly. (In the real system you would also get an SMS.)</p>' +
         '<div class="btns" style="margin-top:18px"><a class="btn btn--wa" target="_blank" rel="noopener" href="' + esc(waLink(waBookingMsg(a))) + '">' + icon("chat") + " Also send on WhatsApp</a>" +
@@ -638,7 +720,7 @@
         if (a.status === "confirmed") btn = '<button type="button" class="btn btn--primary btn--sm" data-st="completed" data-id="' + esc(a.id) + '">Mark seen</button>';
         if (a.status === "booked" || a.status === "confirmed") btn += '<button type="button" class="btn btn--danger btn--sm" data-st="cancelled" data-id="' + esc(a.id) + '">Cancel</button>';
         else btn += '<button type="button" class="btn btn--ghost btn--sm" data-st="' + (a.status === "cancelled" ? "booked" : "confirmed") + '" data-id="' + esc(a.id) + '">Undo</button>';
-        return '<article class="card staff-row' + (a.status === "cancelled" ? " is-cancelled" : "") + '"><div class="appt__time">' + fmtTime(a.time) + "</div>" +
+        return '<article class="card staff-row staff-row--' + a.status + '"><div class="appt__time">' + fmtTime(a.time) + "</div>" +
           '<div class="staff-row__body"><div class="appt__top"><b>' + esc(a.patient.name) + " <small>(" + esc(a.patient.age) + ", " + esc(String(a.patient.gender).charAt(0)) + ")</small></b>" +
           '<span class="badge badge--' + a.status + '">' + a.status + "</span></div>" +
           '<div class="appt__who">Token ' + tokenFor(doc, a.date, a.time) + (docFilter === "all" && !CLINIC ? " · " + esc(doc.name) : "") +

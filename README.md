@@ -74,6 +74,15 @@ patients so it looks busy in a demo.
 > and data protection under India's DPDP Act). Until then, use WhatsApp booking
 > only and set `sampleAppointments: false`.
 
+## Photos
+
+The demo photos in `images/` are free stock photos from [Unsplash](https://unsplash.com/license)
+(free to use, no attribution required). They do **not** show real doctors of any hospital, and
+the footer says so. For a real client, always replace them with the hospital's own photos of its
+doctors (with their permission).
+
+Photographers: vaibhav vivian, Vitaly Gariev, Siednji Leon, mohamad azaam, Fotos, Zoshua Colah.
+
 ## Run it on your computer
 
 In this folder:

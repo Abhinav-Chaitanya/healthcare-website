@@ -7,8 +7,11 @@
   <title>Sudha Care Hospital, Nellore · Book OPD Appointment</title>
   <meta name="description" content="Multispeciality hospital in Nellore. Book your OPD appointment online with our doctors in General Medicine, Paediatrics, Orthopaedics and Gynaecology.">
   <!-- ===== END EDIT ===== -->
-  <meta name="theme-color" content="#0b5d75">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5d75'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='%23fff'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0b3a4a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314b8a6'/%3E%3Cstop offset='1' stop-color='%230e7490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,14 +20,14 @@
   <!-- Emergency strip -->
   <div class="topbar">
     <div class="wrap topbar__in">
-      <span data-desk class="topbar__hours"></span>
-      <a class="topbar__emg" data-emergency href="#"><span class="ico" data-icon="phone"></span> Emergency: <b data-emergency-num></b></a>
+      <span class="topbar__hours"><span class="pulse" aria-hidden="true"></span><span data-desk></span></span>
+      <a class="topbar__emg" data-emergency href="#"><span class="ico" data-icon="phone"></span> Emergency <b data-emergency-num></b></a>
     </div>
   </div>
 
-  <header class="nav">
+  <header class="nav" id="nav">
     <div class="wrap nav__in">
-      <a href="#top" class="brand" data-go="home">
+      <a href="#top" class="brand">
         <span class="brand__mark" aria-hidden="true"></span>
         <span class="brand__name" data-name></span>
       </a>
@@ -33,9 +36,10 @@
       </button>
       <nav id="menu" class="nav__menu" aria-label="Main">
         <a href="#doctors" data-nav-doctors>Doctors</a>
+        <a href="#about">About</a>
         <a href="#contact">Contact</a>
         <a href="#/my">My appointments</a>
-        <a href="#/staff" class="nav__staff">Staff login</a>
+        <a href="#/staff">Staff login</a>
         <a href="#/book" class="btn btn--primary btn--sm">Book appointment</a>
       </nav>
     </div>
@@ -45,71 +49,132 @@
     <!-- ================= HOME ================= -->
     <div class="view" data-view="home" id="top">
       <section class="hero">
+        <div class="hero__bg" aria-hidden="true"><span class="blob blob--1"></span><span class="blob blob--2"></span><span class="blob blob--3"></span></div>
         <div class="wrap hero__in">
-          <p class="hero__label" data-hero-label></p>
-          <h1 class="hero__title" data-name></h1>
-          <p class="hero__tag" data-tagline></p>
-          <div class="hero__cta">
-            <a href="#/book" class="btn btn--primary btn--lg"><span class="ico" data-icon="calendar"></span> Book OPD appointment</a>
-            <a href="#" data-wa class="btn btn--wa btn--lg" target="_blank" rel="noopener"><span class="ico" data-icon="chat"></span> Book on WhatsApp</a>
-            <a href="#" data-tel class="btn btn--ghost btn--lg"><span class="ico" data-icon="phone"></span> Call</a>
+          <div class="hero__text">
+            <p class="pill"><span class="pill__dot"></span><span data-hero-label></span></p>
+            <h1 class="hero__title"><span data-hero-title></span> <span class="grad" data-hero-highlight></span></h1>
+            <p class="hero__tag" data-tagline></p>
+            <div class="hero__cta">
+              <a href="#/book" class="btn btn--primary btn--lg"><span class="ico" data-icon="calendar"></span> Book OPD appointment</a>
+              <a href="#" data-wa class="btn btn--wa btn--lg" target="_blank" rel="noopener"><span class="ico" data-icon="chat"></span> WhatsApp</a>
+              <a href="#" data-tel class="btn btn--ghost btn--lg btn--icon" aria-label="Call"><span class="ico" data-icon="phone"></span><span class="only-wide">Call</span></a>
+            </div>
+            <ul class="hero__trust">
+              <li><span class="ico" data-icon="check"></span> Instant slot confirmation</li>
+              <li><span class="ico" data-icon="check"></span> No online payment needed</li>
+            </ul>
           </div>
-          <ul class="hero__trust">
-            <li><span class="ico" data-icon="check"></span> Instant slot confirmation</li>
-            <li><span class="ico" data-icon="check"></span> No online payment needed</li>
-          </ul>
+          <div class="hero__visual">
+            <div class="hero__ring" aria-hidden="true"></div>
+            <div class="hero__img"><img id="heroImg" alt="" width="560" height="560" fetchpriority="high"></div>
+            <div class="float float--a" id="floatDoc"></div>
+            <div class="float float--b" id="floatInfo"></div>
+          </div>
         </div>
       </section>
 
-      <section class="highlights" aria-label="Facilities">
-        <div class="wrap"><ul class="highlights__grid" id="highlights"></ul></div>
+      <section class="stats-wrap" aria-label="In numbers">
+        <div class="wrap"><div class="stats-band reveal" id="statsBand"></div></div>
+      </section>
+
+      <section class="section section--tight" aria-label="Facilities">
+        <div class="wrap"><ul class="highlights" id="highlights"></ul></div>
       </section>
 
       <!-- Single-doctor clinic profile (shown only when config has one doctor) -->
       <section class="section" id="doctor-profile" hidden>
-        <div class="wrap"><div id="profileCard"></div></div>
+        <div class="wrap">
+          <p class="eyebrow reveal">Meet your doctor</p>
+          <div id="profileCard"></div>
+        </div>
       </section>
 
       <section class="section" id="departments">
         <div class="wrap">
-          <h2 class="section__title">Departments</h2>
-          <p class="section__sub">Choose a department to see its doctors and book a slot.</p>
+          <div class="section__head reveal">
+            <p class="eyebrow">Specialities</p>
+            <h2 class="section__title">Departments</h2>
+            <p class="section__sub">Choose a department to see its doctors and book a slot.</p>
+          </div>
           <div class="grid grid--dept" id="deptGrid"></div>
         </div>
       </section>
 
       <section class="section section--tint" id="doctors">
         <div class="wrap">
-          <h2 class="section__title">Our doctors</h2>
-          <p class="section__sub">OPD timings, fees and the next free slot — updated live.</p>
+          <div class="section__head reveal">
+            <p class="eyebrow">Our team</p>
+            <h2 class="section__title">Meet our doctors</h2>
+            <p class="section__sub">OPD timings, fees and the next free slot, updated live.</p>
+          </div>
           <div class="chips" id="docFilter" role="group" aria-label="Filter by department"></div>
-          <div class="grid grid--doc" id="docGrid"></div>
+          <div class="docs" id="docGrid"></div>
         </div>
       </section>
 
-      <section class="section" id="about">
+      <section class="section" id="how">
+        <div class="wrap">
+          <div class="section__head section__head--center reveal">
+            <p class="eyebrow">Simple &amp; quick</p>
+            <h2 class="section__title">Book in under a minute</h2>
+          </div>
+          <ol class="how">
+            <li class="how__step reveal"><span class="how__num">1</span><span class="how__ico"><span class="ico" data-icon="user"></span></span><h3>Choose your doctor</h3><p>Pick a department or doctor and see their OPD timings and fee.</p></li>
+            <li class="how__step reveal"><span class="how__num">2</span><span class="how__ico"><span class="ico" data-icon="calendar"></span></span><h3>Pick a free slot</h3><p>Only open times are shown — no waiting on the phone.</p></li>
+            <li class="how__step reveal"><span class="how__num">3</span><span class="how__ico"><span class="ico" data-icon="check"></span></span><h3>Get your token</h3><p>Verify your mobile with an OTP and walk in at your time.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section section--tint" id="about">
         <div class="wrap about">
-          <h2 class="section__title" data-about-title>About us</h2>
-          <p class="about__text" data-about></p>
+          <div class="about__media reveal">
+            <img id="aboutImg" alt="" width="640" height="480" loading="lazy">
+            <div class="about__badge"><b data-years></b><span>years of trusted care</span></div>
+          </div>
+          <div class="about__body reveal">
+            <p class="eyebrow">Why families choose us</p>
+            <h2 class="section__title" data-about-title>About us</h2>
+            <p class="about__text" data-about></p>
+            <ul class="checks" id="aboutPoints"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <div class="cta reveal">
+            <div class="cta__glow" aria-hidden="true"></div>
+            <div>
+              <h2>Need to see a doctor today?</h2>
+              <p>Check today's free slots and book in a few taps.</p>
+            </div>
+            <div class="cta__btns">
+              <a href="#/book" class="btn btn--light btn--lg"><span class="ico" data-icon="calendar"></span> Book now</a>
+              <a href="#" data-tel class="btn btn--outline-light btn--lg"><span class="ico" data-icon="phone"></span> Call us</a>
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="section section--tint" id="contact">
         <div class="wrap contact">
-          <div>
+          <div class="reveal">
+            <p class="eyebrow">Find us</p>
             <h2 class="section__title">Visit or contact us</h2>
             <ul class="contact__list">
-              <li><span class="ico" data-icon="pin"></span><span data-address></span></li>
-              <li><span class="ico" data-icon="clock"></span><span data-desk></span></li>
-              <li><span class="ico" data-icon="phone"></span><a data-tel href="#" data-phone-text></a></li>
-              <li><span class="ico" data-icon="mail"></span><a data-mail href="#"></a></li>
+              <li><span class="contact__ico"><span class="ico" data-icon="pin"></span></span><span data-address></span></li>
+              <li><span class="contact__ico"><span class="ico" data-icon="clock"></span></span><span data-desk></span></li>
+              <li><span class="contact__ico"><span class="ico" data-icon="phone"></span></span><a data-tel href="#" data-phone-text></a></li>
+              <li><span class="contact__ico"><span class="ico" data-icon="mail"></span></span><a data-mail href="#"></a></li>
             </ul>
             <div class="contact__btns">
               <a class="btn btn--primary" data-maps href="#" target="_blank" rel="noopener"><span class="ico" data-icon="pin"></span> Get directions</a>
               <a class="btn btn--wa" data-wa href="#" target="_blank" rel="noopener"><span class="ico" data-icon="chat"></span> WhatsApp</a>
             </div>
           </div>
-          <div class="map" id="map">
+          <div class="map reveal" id="map">
             <button type="button" class="map__load" id="mapLoad"><span class="ico" data-icon="pin"></span> Show map</button>
           </div>
         </div>
@@ -117,7 +182,7 @@
     </div>
 
     <!-- ================= BOOKING ================= -->
-    <div class="view" data-view="book" hidden>
+    <div class="view view--app" data-view="book" hidden>
       <section class="panel wrap wrap--narrow">
         <div class="steps" aria-hidden="true"><div class="steps__bar" id="stepBar"></div></div>
         <div class="panel__head">
@@ -127,12 +192,12 @@
             <h1 class="panel__title" id="stepTitle" tabindex="-1"></h1>
           </div>
         </div>
-        <div id="bookBody" aria-live="polite"></div>
+        <div id="bookBody" class="panel__body" aria-live="polite"></div>
       </section>
     </div>
 
     <!-- ================= MY APPOINTMENTS ================= -->
-    <div class="view" data-view="my" hidden>
+    <div class="view view--app" data-view="my" hidden>
       <section class="panel wrap wrap--narrow">
         <div class="panel__head">
           <div>
@@ -140,12 +205,12 @@
             <h1 class="panel__title" tabindex="-1">My appointments</h1>
           </div>
         </div>
-        <div id="myBody"></div>
+        <div id="myBody" class="panel__body"></div>
       </section>
     </div>
 
     <!-- ================= STAFF DASHBOARD ================= -->
-    <div class="view" data-view="staff" hidden>
+    <div class="view view--app" data-view="staff" hidden>
       <section class="panel wrap">
         <div class="panel__head">
           <div>
@@ -153,14 +218,17 @@
             <h1 class="panel__title" tabindex="-1">Appointments dashboard</h1>
           </div>
         </div>
-        <div id="staffBody"></div>
+        <div id="staffBody" class="panel__body"></div>
       </section>
     </div>
   </main>
 
   <footer class="footer">
     <div class="wrap footer__in">
-      <p class="footer__brand"><b data-name></b><br><span data-address></span></p>
+      <div class="footer__brand">
+        <a href="#top" class="brand brand--light"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name" data-name></span></a>
+        <p data-address></p>
+      </div>
       <p class="footer__privacy"><span class="ico" data-icon="shield"></span> Your details are used only to manage your appointment.</p>
       <p class="footer__demo" id="demoNotice"></p>
       <p class="footer__switch" id="demoSwitch"></p>
@@ -174,6 +242,7 @@
   <!-- OTP dialog (demo: any 6 digits work) -->
   <dialog class="dialog" id="otpDialog" aria-labelledby="otpTitle">
     <form method="dialog" id="otpForm" novalidate>
+      <div class="dialog__ico"><span class="ico" data-icon="shield"></span></div>
       <h2 id="otpTitle">Verify your mobile</h2>
       <p class="dialog__text">We sent a 6-digit code to <b id="otpPhone"></b>.</p>
       <label class="field">

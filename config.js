@@ -11,11 +11,26 @@
 window.HOSPITAL = {
   /* ---------- Basics ---------- */
   name: "Sudha Care Hospital",
-  tagline: "Trusted family healthcare, close to home",
+  tagline: "Experienced specialists, same-day OPD slots and 24×7 emergency care — all under one roof.",
   city: "Nellore",
   timezone: "Asia/Kolkata",          // used for slots, "today" and hiding past times
   description:
     "Multispeciality hospital in Nellore with experienced doctors in General Medicine, Paediatrics, Orthopaedics and Gynaecology. Book your OPD appointment online in a minute.",
+
+  /* ---------- Hero (top of the page) ----------
+     heroTitle + heroHighlight make the big headline (the highlight is coloured). */
+  heroTitle: "Expert care for your whole family,",
+  heroHighlight: "right here in Nellore",
+  heroImage: "images/hero-doctor.webp",
+  heroDoctor: "arjun",     // id of the doctor in heroImage (so the floating card shows someone else)
+
+  /* ---------- Numbers row (animated counters) ---------- */
+  stats: [
+    { value: 15,    suffix: "+",  label: "Years of care" },
+    { value: 6,     suffix: "",   label: "Specialist doctors" },
+    { value: 50000, suffix: "+",  label: "Patients treated" },
+    { value: 24,    suffix: "×7", label: "Emergency" }
+  ],
 
   /* ---------- Contact ----------
      phone / emergency: shown on the site and used for "Call" buttons (include +91)
@@ -37,6 +52,8 @@ window.HOSPITAL = {
   /* ---------- About ---------- */
   about:
     "Sudha Care Hospital has served families in Nellore for over 15 years. We combine experienced specialists, a clean and modern facility, an in-house lab and pharmacy, and honest, transparent billing — so you get the right care without the running around.",
+  aboutImage: "images/facility.webp",
+  aboutPoints: ["Clean, air-conditioned wards and OPD", "Transparent billing, no hidden charges", "Lab, X-ray and pharmacy under one roof"],
 
   /* ---------- Highlights (short facts shown under the hero) ----------
      icon: one of  emergency, lab, pharmacy, shield, bed, clock          */
@@ -68,42 +85,42 @@ window.HOSPITAL = {
   doctors: [
     {
       id: "arjun", name: "Dr. Arjun Varma", department: "gm",
-      qualification: "MBBS, MD (General Medicine)", experience: 14, languages: "Telugu, English, Hindi",
-      photo: "", fee: 400, slotMinutes: 15,
+      qualification: "MBBS, MD (General Medicine)", experience: 10, languages: "Telugu, English, Hindi",
+      photo: "images/dr-arjun.webp", fee: 400, slotMinutes: 15,
       opd: { Mon: [["09:00", "13:00"], ["17:00", "20:00"]], Tue: [["09:00", "13:00"], ["17:00", "20:00"]],
              Wed: [["09:00", "13:00"], ["17:00", "20:00"]], Thu: [["09:00", "13:00"], ["17:00", "20:00"]],
              Fri: [["09:00", "13:00"], ["17:00", "20:00"]], Sat: [["09:00", "13:00"]] }
     },
     {
-      id: "meena", name: "Dr. Meena Reddy", department: "gm",
+      id: "rahul", name: "Dr. Rahul Reddy", department: "gm",
       qualification: "MBBS, MD (Internal Medicine)", experience: 9, languages: "Telugu, English",
-      photo: "", fee: 350, slotMinutes: 15,
+      photo: "images/dr-rahul.webp", fee: 350, slotMinutes: 15,
       opd: { Mon: [["14:00", "18:00"]], Wed: [["14:00", "18:00"]], Fri: [["14:00", "18:00"]], Sun: [["10:00", "13:00"]] }
     },
     {
       id: "kavya", name: "Dr. Kavya Nair", department: "paed",
       qualification: "MBBS, MD (Paediatrics)", experience: 11, languages: "Telugu, English, Malayalam",
-      photo: "", fee: 450, slotMinutes: 20,
+      photo: "images/dr-kavya.webp", fee: 450, slotMinutes: 20,
       opd: { Mon: [["10:00", "14:00"]], Tue: [["10:00", "14:00"]], Wed: [["10:00", "14:00"]],
              Thu: [["10:00", "14:00"]], Fri: [["10:00", "14:00"]], Sat: [["10:00", "14:00"], ["17:00", "19:00"]] }
     },
     {
       id: "suresh", name: "Dr. Suresh Babu", department: "ortho",
-      qualification: "MBBS, MS (Orthopaedics)", experience: 18, languages: "Telugu, English, Tamil",
-      photo: "", fee: 500, slotMinutes: 20,
+      qualification: "MBBS, MS (Orthopaedics)", experience: 8, languages: "Telugu, English, Tamil",
+      photo: "images/dr-suresh.webp", fee: 500, slotMinutes: 20,
       opd: { Mon: [["11:00", "15:00"]], Tue: [["16:00", "20:00"]], Thu: [["11:00", "15:00"]], Sat: [["16:00", "20:00"]] }
     },
     {
       id: "lakshmi", name: "Dr. Lakshmi Prasanna", department: "gyn",
-      qualification: "MBBS, MS (Obstetrics & Gynaecology)", experience: 16, languages: "Telugu, English",
-      photo: "", fee: 500, slotMinutes: 20,
+      qualification: "MBBS, MS (Obstetrics & Gynaecology)", experience: 6, languages: "Telugu, English",
+      photo: "images/dr-lakshmi.webp", fee: 500, slotMinutes: 20,
       opd: { Mon: [["09:30", "13:30"]], Tue: [["09:30", "13:30"]], Wed: [["09:30", "13:30"]],
              Thu: [["09:30", "13:30"]], Fri: [["09:30", "13:30"]], Sat: [["09:30", "12:30"]] }
     },
     {
       id: "farah", name: "Dr. Farah Siddiqui", department: "gyn",
-      qualification: "MBBS, DGO", experience: 7, languages: "Urdu, Telugu, English, Hindi",
-      photo: "", fee: 400, slotMinutes: 20,
+      qualification: "MBBS, DGO", experience: 12, languages: "Urdu, Telugu, English, Hindi",
+      photo: "images/dr-farah.webp", fee: 400, slotMinutes: 20,
       opd: { Tue: [["16:00", "19:00"]], Thu: [["16:00", "19:00"]], Sat: [["16:00", "19:00"]] }
     }
   ],
@@ -116,16 +133,26 @@ window.HOSPITAL = {
      demoNotice: shown in the footer. Set to "" for a real client.
      sampleAppointments: fills the dashboard with made-up patients (demo only).
      demoClinic: a single-doctor version shown at  ?clinic  (set to null to turn off). */
-  demoNotice: "Sample website for demonstration. Hospital, doctors, patients and timings are fictional. Nothing you enter leaves this browser except a WhatsApp message you choose to send.",
+  demoNotice: "Sample website for demonstration. Hospital, doctors, patients and timings are fictional; photos are free stock images from Unsplash and do not show real doctors. Nothing you enter leaves this browser except a WhatsApp message you choose to send.",
   sampleAppointments: true,
   storageKey: "hospital-demo",
   demoClinic: {
     name: "Dr. Kavya's Child Clinic",
-    tagline: "Gentle, expert care for your little ones",
+    tagline: "Vaccinations, newborn care and childhood illnesses — with Dr. Kavya Nair, MD (Paediatrics).",
     description: "Children's clinic in Nellore. Vaccinations, newborn care and treatment of common childhood illnesses by Dr. Kavya Nair, MD (Paediatrics).",
     whatsappMessage: "Hello Doctor, I would like to book an appointment for my child.",
     about: "Dr. Kavya Nair has cared for children in Nellore for over 11 years. The clinic follows the IAP vaccination schedule, keeps a separate waiting area for sick and well children, and takes time to answer every parent's questions.",
     deskHours: "Mon–Fri 10:00 AM – 2:00 PM · Sat also 5:00 – 7:00 PM",
+    heroTitle: "Gentle, expert care for",
+    heroHighlight: "your little ones",
+    heroImage: "images/hero-clinic.webp",
+    aboutImage: "images/consult.webp",
+    aboutPoints: ["Follows the IAP vaccination schedule", "Separate waiting area for sick and well children", "Unhurried visits — every question answered"],
+    stats: [
+      { value: 11,    suffix: "+", label: "Years with children" },
+      { value: 20000, suffix: "+", label: "Little patients" },
+      { value: 6,     suffix: "",  label: "OPD days a week" }
+    ],
     highlights: [
       { icon: "shield", title: "Vaccinations", text: "Full IAP schedule with reminders." },
       { icon: "clock",  title: "On-time OPD",  text: "Slot-based visits, short waiting." },
@@ -135,7 +162,7 @@ window.HOSPITAL = {
     doctors: [{
       id: "kavya", name: "Dr. Kavya Nair", department: "paed",
       qualification: "MBBS, MD (Paediatrics)", experience: 11, languages: "Telugu, English, Malayalam",
-      photo: "", fee: 450, slotMinutes: 15,
+      photo: "images/dr-kavya.webp", fee: 450, slotMinutes: 15,
       about: "Special interest in newborn care, childhood asthma and nutrition.",
       opd: { Mon: [["10:00", "14:00"]], Tue: [["10:00", "14:00"]], Wed: [["10:00", "14:00"]],
              Thu: [["10:00", "14:00"]], Fri: [["10:00", "14:00"]], Sat: [["10:00", "14:00"], ["17:00", "19:00"]] }
