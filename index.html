@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- ===== EDIT FOR EACH CLIENT (search engines read these before the script runs) ===== -->
+  <title>Sudha Care Hospital, Nellore · Book OPD Appointment</title>
+  <meta name="description" content="Multispeciality hospital in Nellore. Book your OPD appointment online with our doctors in General Medicine, Paediatrics, Orthopaedics and Gynaecology.">
+  <!-- ===== END EDIT ===== -->
+  <meta name="theme-color" content="#0b5d75">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5d75'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Emergency strip -->
+  <div class="topbar">
+    <div class="wrap topbar__in">
+      <span data-desk class="topbar__hours"></span>
+      <a class="topbar__emg" data-emergency href="#"><span class="ico" data-icon="phone"></span> Emergency: <b data-emergency-num></b></a>
+    </div>
+  </div>
+
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a href="#top" class="brand" data-go="home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name" data-name></span>
+      </a>
+      <button class="nav__toggle" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="menu" class="nav__menu" aria-label="Main">
+        <a href="#doctors" data-nav-doctors>Doctors</a>
+        <a href="#contact">Contact</a>
+        <a href="#/my">My appointments</a>
+        <a href="#/staff" class="nav__staff">Staff login</a>
+        <a href="#/book" class="btn btn--primary btn--sm">Book appointment</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= HOME ================= -->
+    <div class="view" data-view="home" id="top">
+      <section class="hero">
+        <div class="wrap hero__in">
+          <p class="hero__label" data-hero-label></p>
+          <h1 class="hero__title" data-name></h1>
+          <p class="hero__tag" data-tagline></p>
+          <div class="hero__cta">
+            <a href="#/book" class="btn btn--primary btn--lg"><span class="ico" data-icon="calendar"></span> Book OPD appointment</a>
+            <a href="#" data-wa class="btn btn--wa btn--lg" target="_blank" rel="noopener"><span class="ico" data-icon="chat"></span> Book on WhatsApp</a>
+            <a href="#" data-tel class="btn btn--ghost btn--lg"><span class="ico" data-icon="phone"></span> Call</a>
+          </div>
+          <ul class="hero__trust">
+            <li><span class="ico" data-icon="check"></span> Instant slot confirmation</li>
+            <li><span class="ico" data-icon="check"></span> No online payment needed</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="highlights" aria-label="Facilities">
+        <div class="wrap"><ul class="highlights__grid" id="highlights"></ul></div>
+      </section>
+
+      <!-- Single-doctor clinic profile (shown only when config has one doctor) -->
+      <section class="section" id="doctor-profile" hidden>
+        <div class="wrap"><div id="profileCard"></div></div>
+      </section>
+
+      <section class="section" id="departments">
+        <div class="wrap">
+          <h2 class="section__title">Departments</h2>
+          <p class="section__sub">Choose a department to see its doctors and book a slot.</p>
+          <div class="grid grid--dept" id="deptGrid"></div>
+        </div>
+      </section>
+
+      <section class="section section--tint" id="doctors">
+        <div class="wrap">
+          <h2 class="section__title">Our doctors</h2>
+          <p class="section__sub">OPD timings, fees and the next free slot — updated live.</p>
+          <div class="chips" id="docFilter" role="group" aria-label="Filter by department"></div>
+          <div class="grid grid--doc" id="docGrid"></div>
+        </div>
+      </section>
+
+      <section class="section" id="about">
+        <div class="wrap about">
+          <h2 class="section__title" data-about-title>About us</h2>
+          <p class="about__text" data-about></p>
+        </div>
+      </section>
+
+      <section class="section section--tint" id="contact">
+        <div class="wrap contact">
+          <div>
+            <h2 class="section__title">Visit or contact us</h2>
+            <ul class="contact__list">
+              <li><span class="ico" data-icon="pin"></span><span data-address></span></li>
+              <li><span class="ico" data-icon="clock"></span><span data-desk></span></li>
+              <li><span class="ico" data-icon="phone"></span><a data-tel href="#" data-phone-text></a></li>
+              <li><span class="ico" data-icon="mail"></span><a data-mail href="#"></a></li>
+            </ul>
+            <div class="contact__btns">
+              <a class="btn btn--primary" data-maps href="#" target="_blank" rel="noopener"><span class="ico" data-icon="pin"></span> Get directions</a>
+              <a class="btn btn--wa" data-wa href="#" target="_blank" rel="noopener"><span class="ico" data-icon="chat"></span> WhatsApp</a>
+            </div>
+          </div>
+          <div class="map" id="map">
+            <button type="button" class="map__load" id="mapLoad"><span class="ico" data-icon="pin"></span> Show map</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= BOOKING ================= -->
+    <div class="view" data-view="book" hidden>
+      <section class="panel wrap wrap--narrow">
+        <div class="steps" aria-hidden="true"><div class="steps__bar" id="stepBar"></div></div>
+        <div class="panel__head">
+          <button type="button" class="back" id="bookBack" aria-label="Go back"><span class="ico" data-icon="back"></span></button>
+          <div>
+            <p class="panel__kicker" id="stepCount"></p>
+            <h1 class="panel__title" id="stepTitle" tabindex="-1"></h1>
+          </div>
+        </div>
+        <div id="bookBody" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- ================= MY APPOINTMENTS ================= -->
+    <div class="view" data-view="my" hidden>
+      <section class="panel wrap wrap--narrow">
+        <div class="panel__head">
+          <div>
+            <p class="panel__kicker">Patient</p>
+            <h1 class="panel__title" tabindex="-1">My appointments</h1>
+          </div>
+        </div>
+        <div id="myBody"></div>
+      </section>
+    </div>
+
+    <!-- ================= STAFF DASHBOARD ================= -->
+    <div class="view" data-view="staff" hidden>
+      <section class="panel wrap">
+        <div class="panel__head">
+          <div>
+            <p class="panel__kicker" id="staffKicker">Staff</p>
+            <h1 class="panel__title" tabindex="-1">Appointments dashboard</h1>
+          </div>
+        </div>
+        <div id="staffBody"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__in">
+      <p class="footer__brand"><b data-name></b><br><span data-address></span></p>
+      <p class="footer__privacy"><span class="ico" data-icon="shield"></span> Your details are used only to manage your appointment.</p>
+      <p class="footer__demo" id="demoNotice"></p>
+      <p class="footer__switch" id="demoSwitch"></p>
+      <p class="footer__credit">© <span id="year"></span> <span data-name></span><span id="credit"></span></p>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp button -->
+  <a class="fab" data-wa href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><span class="ico" data-icon="chat"></span></a>
+
+  <!-- OTP dialog (demo: any 6 digits work) -->
+  <dialog class="dialog" id="otpDialog" aria-labelledby="otpTitle">
+    <form method="dialog" id="otpForm" novalidate>
+      <h2 id="otpTitle">Verify your mobile</h2>
+      <p class="dialog__text">We sent a 6-digit code to <b id="otpPhone"></b>.</p>
+      <label class="field">
+        <span>Enter OTP</span>
+        <input id="otpInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required>
+      </label>
+      <p class="demo-tip"><span class="ico" data-icon="info"></span><span>Demo: no SMS is sent. Type <b>any 6 digits</b>.</span></p>
+      <p class="error" id="otpError" role="alert"></p>
+      <div class="dialog__btns">
+        <button type="button" class="btn btn--ghost" id="otpCancel">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="otpVerify">Verify</button>
+      </div>
+      <p class="dialog__resend"><button type="button" class="linkbtn" id="otpResend" disabled>Resend code</button></p>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript><p class="noscript">Please turn on JavaScript to book appointments, or call us.</p></noscript>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

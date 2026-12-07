@@ -1,0 +1,9 @@
+// Cloudflare deploy settings: serves this folder as a static site.
+// Files listed in .assetsignore are not published.
+{
+  "name": "hospital-demo",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./"
+  }
+}
