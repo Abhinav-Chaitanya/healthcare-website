@@ -74,6 +74,15 @@ patients so it looks busy in a demo.
 > and data protection under India's DPDP Act). Until then, use WhatsApp booking
 > only and set `sampleAppointments: false`.
 
+## Prospect mock-ups (for pitching)
+
+Add a clinic to `clinics.js` with `mk({...})` (name, doctor, area, city, phone) and open it at
+`/?c=your-slug`. Each mock-up has its own name, doctor, phone and map, no fake stats or photos,
+and a footer saying it is a sample design.
+
+**No code needed:** open `/make.html`, fill in the clinic's details and copy the link or the ready WhatsApp message.
+The link looks like `/?n=Clinic&d=Doctor&a=Area&t=City&p=Phone`. Landline-only clinics automatically get no WhatsApp buttons.
+
 ## Photos
 
 The demo photos in `images/` are free stock photos from [Unsplash](https://unsplash.com/license)

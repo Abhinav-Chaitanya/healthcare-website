@@ -8,8 +8,20 @@
 
   /* ---------- Setup ---------- */
   var BASE = window.HOSPITAL || {};
-  var clinicDemo = !!(BASE.demoClinic && /[?&]clinic\b/.test(location.search));
-  var H = clinicDemo ? Object.assign({}, BASE, BASE.demoClinic) : BASE;
+  // ?c=slug  -> a prospect mock-up taken from clinics.js (merged over the demo clinic defaults)
+  var slugMatch = /[?&]c=([\w-]+)/.exec(location.search);
+  var PROSPECT = slugMatch && window.CLINICS ? window.CLINICS[slugMatch[1].toLowerCase()] : null;
+  // ?n=Clinic&d=Doctor&a=Area&t=Town&p=Phone[&q=Qualification&s=Speciality] -> built on the fly (see make.html)
+  var qs = new URLSearchParams(location.search);
+  if (!PROSPECT && qs.get("n") && qs.get("d") && window.mkClinic) {
+    var cut = function (k, n) { return (qs.get(k) || "").slice(0, n || 80).trim(); };
+    PROSPECT = window.mkClinic({ name: cut("n"), doctor: cut("d"), area: cut("a") || cut("t"), city: cut("t"),
+      phone: cut("p", 20), qualification: cut("q"), speciality: cut("s") || undefined });
+    slugMatch = [null, (cut("n") + "-" + cut("a")).toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)];
+  }
+  var clinicDemo = !!(BASE.demoClinic && (PROSPECT || /[?&]clinic\b/.test(location.search)));
+  var H = clinicDemo ? Object.assign({}, BASE, BASE.demoClinic, PROSPECT || {}) : BASE;
+  if (PROSPECT) H.storageKey = "mock-" + slugMatch[1].toLowerCase();
   var DOCS = H.doctors || [];
   var DEPTS = (H.departments || []).filter(function (d) {
     return DOCS.some(function (doc) { return doc.department === d.id; });
@@ -27,6 +39,12 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   };
+  // No mobile number (e.g. landline only) -> hide every WhatsApp link instead of showing dead ones
+  if (!String(H.whatsapp || "").replace(/\D/g, "")) {
+    var st = document.createElement("style");
+    st.textContent = 'a[href^="https://wa.me/"],.fab{display:none!important}';
+    document.head.appendChild(st);
+  }
   var money = function (n) { return (H.currency || "₹") + Number(n).toLocaleString("en-IN"); };
   var waLink = function (msg) { return "https://wa.me/" + String(H.whatsapp || "").replace(/\D/g, "") + "?text=" + encodeURIComponent(msg); };
   var telLink = function (p) { return "tel:" + String(p || "").replace(/[^\d+]/g, ""); };
@@ -397,7 +415,9 @@
   // Footer
   $("#demoNotice").textContent = H.demoNotice || "";
   if (!H.demoNotice) $("#demoNotice").remove();
-  if (BASE.demoClinic) {
+  if (PROSPECT) {
+    $("#demoSwitch").remove();
+  } else if (BASE.demoClinic) {
     $("#demoSwitch").innerHTML = clinicDemo
       ? '<a href="./">See the multi-department hospital version →</a>'
       : '<a href="?clinic">See the single-doctor clinic version →</a>';

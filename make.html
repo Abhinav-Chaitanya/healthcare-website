@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Make a clinic mock-up link</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;color:#0f172a}
+    h1{font-size:22px;margin:0 0 4px} p.sub{color:#475569;margin:0 0 18px}
+    label{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+    input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;box-sizing:border-box}
+    button{margin-top:14px;padding:11px 16px;border:0;border-radius:8px;background:#0d9488;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+    button.alt{background:#e2e8f0;color:#0f172a;margin-left:6px}
+    textarea{width:100%;height:150px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;box-sizing:border-box}
+    .out{margin-top:22px;display:none} small{color:#64748b}
+  </style>
+</head>
+<body>
+  <h1>Clinic mock-up link</h1>
+  <p class="sub">Fill in the details from the clinic's Google Maps listing. Copy the link or the ready WhatsApp message.</p>
+
+  <label for="n">Clinic name *</label><input id="n" placeholder="Dr Nene Clinic">
+  <label for="d">Doctor's name *</label><input id="d" placeholder="Dr. Nene">
+  <label for="q">Qualification (optional)</label><input id="q" placeholder="MBBS, MD">
+  <label for="s">Speciality (optional)</label><input id="s" placeholder="General Physician">
+  <label for="a">Area *</label><input id="a" placeholder="Kothrud">
+  <label for="t">City *</label><input id="t" placeholder="Pune">
+  <label for="p">Clinic phone *</label><input id="p" inputmode="tel" placeholder="98xxxxxxxx">
+  <button id="go">Make link</button>
+
+  <div class="out" id="out">
+    <label for="link">Mock-up link</label>
+    <input id="link" readonly>
+    <button id="copyLink" type="button">Copy link</button>
+    <a id="open" target="_blank" rel="noopener"><button class="alt" type="button">Preview</button></a>
+    <label for="msg" style="margin-top:20px">WhatsApp message</label>
+    <textarea id="msg" readonly></textarea>
+    <button id="copyMsg" type="button">Copy message</button>
+    <p><small>Edit [YOUR NAME] before sending. Timings and fee on the mock-up are placeholders.</small></p>
+  </div>
+
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  function copy(id, btn) {
+    var el = $(id); el.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).catch(function () { document.execCommand("copy"); });
+    var old = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = old; }, 1200);
+  }
+  $("go").onclick = function () {
+    var v = {}; ["n", "d", "q", "s", "a", "t", "p"].forEach(function (k) { v[k] = $(k).value.trim(); });
+    if (!v.n || !v.d || !v.a || !v.t || !v.p) { alert("Please fill the fields marked *"); return; }
+    var qs = new URLSearchParams();
+    Object.keys(v).forEach(function (k) { if (v[k]) qs.set(k, v[k]); });
+    var url = location.origin + "/?" + qs.toString();
+    $("link").value = url; $("open").href = url;
+    $("msg").value = "Hello " + v.d + ", this is [YOUR NAME]. I noticed " + v.n + " in " + v.a +
+      " has no website on Google, so patients searching online can't see your timings or book a visit. " +
+      "I made a free sample website for your clinic: " + url +
+      "\n\nIt has your timings, location map and a WhatsApp/online booking button. Happy to change anything or answer questions. Would you like to see more?";
+    $("out").style.display = "block";
+  };
+  $("copyLink").onclick = function () { copy("link", this); };
+  $("copyMsg").onclick = function () { copy("msg", this); };
+})();
+</script>
+</body>
+</html>
