@@ -428,12 +428,12 @@
   }
 
   /* ======================================================================
-     OTP (demo: any 6 digits work; no SMS is sent)
+     Email verification code (demo: any 6 digits work; no email is sent)
      ====================================================================== */
   var otpDlg = $("#otpDialog"), otp = { phone: "", cb: null, timer: null };
   function openOtp(phone, cb) {
     otp.phone = phone; otp.cb = cb;
-    $("#otpPhone").textContent = "+91 " + phone.slice(0, 5) + " " + phone.slice(5);
+    $("#otpPhone").textContent = phone;
     $("#otpInput").value = ""; $("#otpError").textContent = "";
     if (otpDlg.showModal) otpDlg.showModal(); else otpDlg.setAttribute("open", "");
     startResend();
@@ -456,13 +456,17 @@
   $("#otpForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if (!/^\d{6}$/.test($("#otpInput").value)) { $("#otpError").textContent = "Please enter the 6-digit code."; return; }
-    store.set("phone", otp.phone);
+    store.set("email", otp.phone);
     closeOtp();
-    toast("Mobile number verified");
+    toast("Email verified");
     if (otp.cb) otp.cb();
   });
   var validPhone = function (p) { return /^[6-9]\d{9}$/.test(p); };
   var cleanPhone = function (p) { return String(p || "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""); };
+  var validEmail = function (e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); };
+  var emailField = function (id, val) {
+    return '<label class="field"><span>Email</span><input id="' + id + '" type="email" inputmode="email" autocomplete="email" maxlength="80" required value="' + esc(val || "") + '"></label>';
+  };
   var phoneField = function (id, val) {
     return '<label class="field"><span>Mobile number</span><span class="phone-in"><em>+91</em><input id="' + id + '" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" required value="' + esc(val || "") + '"></span></label>';
   };
@@ -545,7 +549,7 @@
 
     else if (key === "details") {
       var p = B.patient || store.get("last", null) || {};
-      var ph = p.phone || store.get("phone", "");
+      var ph = p.phone || "", em = p.email || store.get("email", "");
       body.innerHTML = '<form class="form" id="detailsForm" novalidate>' +
         '<p class="demo-tip">' + icon("info") + "<span>Demo website: please use a made-up name. Don't enter real medical details.</span></p>" +
         '<label class="field"><span>Patient name</span><input id="pName" autocomplete="name" required maxlength="60" value="' + esc(p.name || "") + '"></label>' +
@@ -553,7 +557,8 @@
         '<label class="field"><span>Gender</span><select id="pGender" required><option value="">Select</option>' +
         ["Female", "Male", "Other"].map(function (g) { return "<option" + (p.gender === g ? " selected" : "") + ">" + g + "</option>"; }).join("") + "</select></label></div>" +
         phoneField("pPhone", ph) +
-        '<p class="hint">We will verify this number with an OTP.</p>' +
+        emailField("pEmail", em) +
+        '<p class="hint">We will email a 6-digit code to verify your email, and send your confirmation there.</p>' +
         '<label class="field"><span>Reason for visit <small>(optional)</small></span><textarea id="pReason" maxlength="200" placeholder="e.g. Fever for 3 days">' + esc(B.patient ? B.patient.reason || "" : "") + "</textarea></label>" +
         '<p class="error" id="pError" role="alert"></p>' +
         '<button type="submit" class="btn btn--primary btn--block btn--lg">Continue</button></form>';
@@ -569,6 +574,7 @@
         "<dt>Token</dt><dd>" + tokenFor(doc, B.date, B.time) + "</dd>" +
         "<dt>Patient</dt><dd>" + esc(pt.name) + ", " + esc(pt.age) + " yrs, " + esc(pt.gender) + "</dd>" +
         "<dt>Mobile</dt><dd>+91 " + esc(pt.phone) + "</dd>" +
+        "<dt>Email</dt><dd>" + esc(pt.email) + "</dd>" +
         (pt.reason ? "<dt>Reason</dt><dd>" + esc(pt.reason) + "</dd>" : "") +
         "<dt>Fee</dt><dd>" + money(doc.fee) + " · pay at the reception</dd></dl>" +
         '<p class="hint">Please arrive 10 minutes early and bring old prescriptions and reports.</p></div>' +
@@ -580,7 +586,7 @@
       body.innerHTML = '<div class="success"><div class="success__ico">' + icon("check") + "</div>" +
         '<div class="token-card"><span>Token number</span><div class="token">' + a.token + "</div></div>" +
         "<p><b>" + esc(d2.name) + "</b><br>" + esc(dateLabel(a.date, { weekday: "long", day: "numeric", month: "long" })) + " at " + fmtTime(a.time) + "</p>" +
-        '<p class="hint">Saved in <a href="#/my">My appointments</a>. The reception will confirm it shortly. (In the real system you would also get an SMS.)</p>' +
+        '<p class="hint">Saved in <a href="#/my">My appointments</a>. A confirmation email goes to you and to the doctor. (Demo: no email is actually sent.)</p>' +
         '<div class="btns" style="margin-top:18px"><a class="btn btn--wa" target="_blank" rel="noopener" href="' + esc(waLink(waBookingMsg(a))) + '">' + icon("chat") + " Also send on WhatsApp</a>" +
         '<a class="btn btn--ghost" href="#/my">My appointments</a>' +
         '<button type="button" class="btn btn--ghost" id="bookAnother">Book another</button></div></div>';
@@ -610,16 +616,17 @@
     e.preventDefault();
     var p = {
       name: $("#pName").value.trim(), age: $("#pAge").value.trim(), gender: $("#pGender").value,
-      phone: cleanPhone($("#pPhone").value), reason: $("#pReason").value.trim()
+      phone: cleanPhone($("#pPhone").value), email: $("#pEmail").value.trim().toLowerCase(), reason: $("#pReason").value.trim()
     };
     var err = !p.name ? ["pName", "Please enter the patient's name."]
       : (p.age === "" || +p.age < 0 || +p.age > 120) ? ["pAge", "Please enter a valid age."]
       : !p.gender ? ["pGender", "Please select gender."]
-      : !validPhone(p.phone) ? ["pPhone", "Please enter a valid 10-digit mobile number."] : null;
+      : !validPhone(p.phone) ? ["pPhone", "Please enter a valid 10-digit mobile number."]
+      : !validEmail(p.email) ? ["pEmail", "Please enter a valid email address."] : null;
     if (err) { $("#pError").textContent = err[1]; $("#" + err[0]).focus(); return; }
     B.patient = p;
     var next = function () { goStep(B.step + 1); };
-    if (store.get("phone", "") === p.phone) next(); else openOtp(p.phone, next);
+    if (store.get("email", "") === p.email) next(); else openOtp(p.email, next);
   });
 
   function confirmBooking() {
@@ -634,7 +641,7 @@
       status: "booked", source: "online", createdAt: new Date().toISOString()
     };
     var mine = store.get("appts", []); mine.push(a); store.set("appts", mine);
-    store.set("last", { name: B.patient.name, age: B.patient.age, gender: B.patient.gender, phone: B.patient.phone });
+    store.set("last", { name: B.patient.name, age: B.patient.age, gender: B.patient.gender, phone: B.patient.phone, email: B.patient.email });
     B.done = a;
     renderBook(); focusTitle(); window.scrollTo(0, 0);
   }
@@ -655,18 +662,18 @@
       (actions ? '<div class="appt__btns">' + actions + "</div>" : "") + "</article>";
   }
   function renderMy() {
-    var body = $("#myBody"), phone = store.get("phone", "");
+    var body = $("#myBody"), phone = store.get("email", "");
     if (!phone) {
-      body.innerHTML = '<form class="card form login-card" id="myLogin" novalidate><p>Log in with your mobile number to see and manage your bookings.</p>' +
-        phoneField("myPhone", (store.get("last", {}) || {}).phone) + '<p class="error" id="myError" role="alert"></p>' +
-        '<button class="btn btn--primary btn--block" type="submit">Send OTP</button>' +
-        '<p class="demo-tip">' + icon("info") + "<span>Demo: no SMS is sent, any 6-digit code works.</span></p></form>";
+      body.innerHTML = '<form class="card form login-card" id="myLogin" novalidate><p>Log in with your email to see and manage your bookings.</p>' +
+        emailField("myEmail", (store.get("last", {}) || {}).email) + '<p class="error" id="myError" role="alert"></p>' +
+        '<button class="btn btn--primary btn--block" type="submit">Email me a code</button>' +
+        '<p class="demo-tip">' + icon("info") + "<span>Demo: no email is sent, any 6-digit code works.</span></p></form>";
       return;
     }
-    var mine = allAppts().filter(function (a) { return a.source === "online" && a.patient && a.patient.phone === phone; })
+    var mine = allAppts().filter(function (a) { return a.source === "online" && a.patient && a.patient.email === phone; })
       .sort(function (x, y) { return (x.date + String(x.time).padStart(4, "0")).localeCompare(y.date + String(y.time).padStart(4, "0")); });
     var up = mine.filter(function (a) { return !isPast(a); }), past = mine.filter(isPast).reverse();
-    body.innerHTML = '<div class="bar"><span class="hint">Logged in as <b>+91 ' + esc(phone) + "</b></span>" +
+    body.innerHTML = '<div class="bar"><span class="hint">Logged in as <b>' + esc(phone) + "</b></span>" +
       '<button type="button" class="btn btn--ghost btn--sm" id="myLogout">Log out</button></div>' +
       (mine.length ? "" : '<div class="empty"><p>No appointments yet.</p><a class="btn btn--primary" href="#/book">Book an appointment</a></div>') +
       (up.length ? '<h2 class="subhead">Upcoming</h2><div class="list">' + up.map(function (a) {
@@ -678,17 +685,17 @@
       (mine.length ? '<p style="margin-top:18px"><a class="btn btn--primary btn--block" href="#/book">Book another appointment</a></p>' : "") +
       '<p class="hint" style="margin-top:14px">Demo: these bookings are stored only in this browser.</p>';
   }
-  $("#myBody").addEventListener("input", function (e) { if (e.target.id === "myPhone") e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); });
+  $("#myBody").addEventListener("input", function (e) { });
   $("#myBody").addEventListener("submit", function (e) {
     if (e.target.id !== "myLogin") return;
     e.preventDefault();
-    var p = cleanPhone($("#myPhone").value);
-    if (!validPhone(p)) { $("#myError").textContent = "Please enter a valid 10-digit mobile number."; $("#myPhone").focus(); return; }
+    var p = $("#myEmail").value.trim().toLowerCase();
+    if (!validEmail(p)) { $("#myError").textContent = "Please enter a valid email address."; $("#myEmail").focus(); return; }
     openOtp(p, renderMy);
   });
   $("#myBody").addEventListener("click", function (e) {
     var t;
-    if (e.target.closest("#myLogout")) { store.del("phone"); renderMy(); toast("Logged out"); }
+    if (e.target.closest("#myLogout")) { store.del("email"); renderMy(); toast("Logged out"); }
     else if ((t = e.target.closest("[data-cancel]"))) {
       if (confirm("Cancel this appointment?")) { setStatus(t.getAttribute("data-cancel"), "cancelled"); renderMy(); toast("Appointment cancelled"); }
     }
@@ -708,7 +715,7 @@
         '<label class="field"><span>Log in as</span><select id="staffRole"><option value="reception">Reception (all doctors)</option>' +
         DOCS.map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.name) + "</option>"; }).join("") + "</select></label>" +
         '<button type="submit" class="btn btn--primary btn--block">Open dashboard</button>' +
-        '<p class="demo-tip">' + icon("info") + "<span>Demo login, no password needed. In the real system each staff member logs in with their own mobile number and OTP.</span></p></form>";
+        '<p class="demo-tip">' + icon("info") + "<span>Demo login, no password needed. In the real system each staff member logs in with their own email and password or code.</span></p></form>";
       return;
     }
     var today = nowTZ().date;

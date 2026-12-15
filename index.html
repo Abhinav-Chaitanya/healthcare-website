@@ -122,7 +122,7 @@
           <ol class="how">
             <li class="how__step reveal"><span class="how__num">1</span><span class="how__ico"><span class="ico" data-icon="user"></span></span><h3>Choose your doctor</h3><p>Pick a department or doctor and see their OPD timings and fee.</p></li>
             <li class="how__step reveal"><span class="how__num">2</span><span class="how__ico"><span class="ico" data-icon="calendar"></span></span><h3>Pick a free slot</h3><p>Only open times are shown — no waiting on the phone.</p></li>
-            <li class="how__step reveal"><span class="how__num">3</span><span class="how__ico"><span class="ico" data-icon="check"></span></span><h3>Get your token</h3><p>Verify your mobile with an OTP and walk in at your time.</p></li>
+            <li class="how__step reveal"><span class="how__num">3</span><span class="how__ico"><span class="ico" data-icon="check"></span></span><h3>Get your token</h3><p>Verify your email, confirm, and walk in at your time.</p></li>
           </ol>
         </div>
       </section>
@@ -243,13 +243,13 @@
   <dialog class="dialog" id="otpDialog" aria-labelledby="otpTitle">
     <form method="dialog" id="otpForm" novalidate>
       <div class="dialog__ico"><span class="ico" data-icon="shield"></span></div>
-      <h2 id="otpTitle">Verify your mobile</h2>
-      <p class="dialog__text">We sent a 6-digit code to <b id="otpPhone"></b>.</p>
+      <h2 id="otpTitle">Verify your email</h2>
+      <p class="dialog__text">We emailed a 6-digit code to <b id="otpPhone"></b>.</p>
       <label class="field">
-        <span>Enter OTP</span>
+        <span>Enter the code</span>
         <input id="otpInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required>
       </label>
-      <p class="demo-tip"><span class="ico" data-icon="info"></span><span>Demo: no SMS is sent. Type <b>any 6 digits</b>.</span></p>
+      <p class="demo-tip"><span class="ico" data-icon="info"></span><span>Demo: no email is sent. Type <b>any 6 digits</b>.</span></p>
       <p class="error" id="otpError" role="alert"></p>
       <div class="dialog__btns">
         <button type="button" class="btn btn--ghost" id="otpCancel">Cancel</button>
