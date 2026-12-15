@@ -55,10 +55,10 @@
     Object.keys(v).forEach(function (k) { if (v[k]) qs.set(k, v[k]); });
     var url = location.origin + "/?" + qs.toString();
     $("link").value = url; $("open").href = url;
-    $("msg").value = "Hello " + v.d + ", this is Abhinav Chaitanya, a website designer. I noticed " + v.n + " in " + v.a +
-      " has no website on Google, so patients searching online can't see your timings or book a visit. " +
-      "I made a free sample website for your clinic: " + url +
-      "\n\nIt has your timings, location map and a WhatsApp/online booking button. Happy to change anything or answer questions. Would you like to see more? You can reach me on WhatsApp at +91 86882 60078.";
+    $("msg").value = "Hello " + v.d + ", this is Abhinav Chaitanya, a website designer. I noticed that " + v.n + " in " + v.a +
+      " doesn't have a website, so patients searching on Google can't see your timings or book a visit.\n\n" +
+      "I made a sample website using only the details publicly available on Google: " + url +
+      "\n\nIt is just a sample and is not live. If you like it, I can improve it with your real timings, photo, services and fees, and add anything else you need. If it isn't useful, no problem at all. You can reach me on WhatsApp at +91 86882 60078.";
     $("out").style.display = "block";
   };
   $("copyLink").onclick = function () { copy("link", this); };
